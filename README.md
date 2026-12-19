@@ -2,24 +2,67 @@
 
 简洁的 Hexo 阅读主题，内置宋体、三种显示模式、文章目录、代码高亮样式和公式渲染。支持简体中文、繁体中文和英文。
 
-## Hello Sumi
+## 从 GitHub 安装
 
-在已有 Hexo 7 博客根目录使用 Node.js 22 或 24 与 npm。先备份站点配置。运行以下命令。
+适用于已有的 Hexo 7 站点。建议使用 Node.js 22 或 24。以下命令都在博客根目录运行，也就是包含站点 `_config.yml` 的目录。
+
+### 1. 获取主题
+
+**使用 Git**。如果希望以后用一条命令更新，克隆 GitHub 仓库的 `main` 分支。
 
 ```sh
-npm install hexo-theme-sumi hexo-renderer-ejs
+git clone --branch main https://github.com/AgrumeStly/hexo-theme-sumi.git themes/sumi
 ```
 
-在站点 `_config.yml` 中修改已有的主题和语言字段，避免重复声明。
+**下载稳定版 ZIP**。打开 [GitHub Releases](https://github.com/AgrumeStly/hexo-theme-sumi/releases/latest)，在 **Assets** 中选择 **Source code (zip)**。解压后将包含 `_config.yml` 和 `layout` 的文件夹重命名为 `sumi`，放进博客的 `themes` 目录。
+
+两种方式任选其一。确认 `themes/sumi/layout/layout.ejs` 存在。如果已有 `themes/sumi`，请直接参阅[更新主题](#更新主题)。
+
+### 2. 启用 Sumi
+
+Sumi 的源码从 GitHub 获取。以下命令只为博客安装 EJS 渲染器和 Hexo 工具库，已有这些依赖时可以跳过。
+
+```sh
+npm install hexo-renderer-ejs hexo-util@^3.3.0
+```
+
+备份站点 `_config.yml`，将已有的主题字段改为以下内容，保留原来的语言等设置。
 
 ```yaml
 theme: sumi
-language: zh-CN
 ```
 
-运行 `npx hexo clean`，再运行 `npx hexo server`，打开 http://localhost:4000/ 。要添加文章，运行 `npx hexo new "Hello Sumi"`，编辑新生成的 Markdown。站点已有的 Markdown 渲染器可以继续使用，无需单独安装 Pandoc。
+### 3. 本地预览
 
-若测试本地包，请将安装命令里的包名换为本地 .tgz 文件路径。站点中的 `themes/sumi` 优先于 npm 包，请勿混用两个版本。
+```sh
+npx hexo clean
+npx hexo server
+```
+
+打开 [本地首页](http://localhost:4000/)，确认页脚显示 Sumi 署名。启用连续加载时，滚动到最后一篇文章后即可看到页脚。按 Ctrl+C 停止预览。已有的 Markdown 渲染器可以继续使用，无需单独安装 Pandoc。
+
+## 更新主题
+
+先备份站点的 `_config.yml`、`_config.sumi.yml` 和自己改过的主题文件。按最初的安装方式更新。
+
+**Git 克隆安装**。在博客根目录检查主题仓库，确认当前分支为 `main`，且没有未提交的改动，再拉取更新。
+
+```sh
+git -C themes/sumi status --short --branch
+git -C themes/sumi pull --ff-only origin main
+```
+
+如果 Git 提示无法快进合并，请先核对本地提交和上游差异，保留自己的修改。
+
+**ZIP 安装**。从 [GitHub Releases](https://github.com/AgrumeStly/hexo-theme-sumi/releases/latest) 下载新版 **Source code (zip)**。将旧版目录移到博客目录外备份，再按安装步骤放入新版。保留站点根目录的 `_config.sumi.yml`，对照新版[配置示例](examples/_config.sumi.yml)按需添加选项。
+
+更新后重新构建并预览，检查首页、文章和导航。
+
+```sh
+npx hexo clean
+npx hexo generate
+npx hexo server
+```
 
 ## 站点设置
 
@@ -67,8 +110,6 @@ layout: search
 
 需要自定义欢迎动画时，在站点的 `_config.sumi.yml` 设置 `welcome_module: /welcome/intro.js`，并在 `source/welcome/intro.js` 导出异步函数 `prepareWelcome(signal)`。准备完成后返回一个接收 `finish` 回调的播放函数。播放结束时调用 `finish()`，并监听 `signal` 的 abort 事件清理动画。请使用自己信任的站内模块。
 
-## 更新与使用许可
-
-升级前备份配置，运行 `npm install hexo-theme-sumi@latest` 并重新构建。请在自己的站点配置中定制，不要直接修改 node_modules。
+## 使用许可
 
 非商业使用免费，须保留页脚可见的 Sumi 链接。商用请先联系 agrumestly@gmail.com 取得书面授权。详见 [使用许可](LICENSE) 与 [第三方资源](THIRD_PARTY.md)。
