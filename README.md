@@ -101,6 +101,31 @@ layout: search
 生活: [旅行, 随笔]
 ```
 
+## 1.2.0 手写动画
+
+新增可选的 `prepareInk`，可在透明画布上按时间绘制笔迹。它根据笔宽模拟提按，交叉处逐层叠墨，无需用 CSS 混合模式去除纸张背景。已有站点无需更改配置。只有主动导入模块时才会加载绘制代码。
+
+在站点的 `source/welcome/intro.js` 中可以这样绘制一笔。请使用独立的空白画布，坐标和笔宽都以画布像素为单位。
+
+```js
+import { prepareInk } from '../js/sumi-ink.js';
+
+export function drawStroke(canvas) {
+  const draw = prepareInk(canvas, [
+    [0, [10, 42, 1, 0], [54, 14, 6, 240], [105, 38, 1, 260]]
+  ]);
+  const start = performance.now();
+  function frame(now) {
+    const elapsed = now - start;
+    draw(elapsed);
+    if (elapsed < 500) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+```
+
+每笔以起笔时间（毫秒）开头，后续各点依次记录横坐标、纵坐标、笔宽和从上一点走到此处的毫秒数。第一点的用时为 0。多笔按书写顺序排列，下一笔的起笔时间应不早于上一笔结束。重播时请清空画布并重新调用 `prepareInk`。主题不附带私人签名或字帖。
+
 ## 1.1.0 欢迎动画触发方式
 
 已配置 `welcome_module` 的站点可在站点根目录的 `_config.sumi.yml` 中增加以下选项。
