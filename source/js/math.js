@@ -1,6 +1,7 @@
 (function () {
   'use strict';
   if (window.AgrumeMath) return;
+  const moduleURL = document.currentScript.src;
   let state = 'idle';
   const delimiters = [
     { left: '$$', right: '$$', display: true },
@@ -53,10 +54,10 @@
   function load() {
     state = 'loading';
     // 自托管 KaTeX，避免依赖 jsdelivr CDN（大陆可达性差）。
-    const base = '/vendor/katex/';
-    const styles = resource('link', base + 'katex.min.css');
-    const scripts = resource('script', base + 'katex.min.js')
-      .then(() => resource('script', base + 'contrib/auto-render.min.js'));
+
+    const styles = resource('link', new URL('../vendor/katex/katex.min.css', moduleURL).href);
+    const scripts = resource('script', new URL('../vendor/katex/katex.min.js', moduleURL).href)
+      .then(() => resource('script', new URL('../vendor/katex/contrib/auto-render.min.js', moduleURL).href));
     Promise.all([styles, scripts]).then(() => { state = 'ready'; init(); })
       .catch(() => { state = 'failed'; init(); });
   }
