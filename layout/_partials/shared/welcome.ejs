@@ -10,7 +10,18 @@
 <script>
 (() => {
   const root = document.documentElement;
+  <% if (theme.welcome_trigger === 'external') { %>
+  // Only a new document opened from outside the blog (or directly).
+  const navigation = performance.getEntriesByType('navigation')[0];
+  if (navigation && navigation.type !== 'navigate') return;
+  if (document.referrer && new URL(document.referrer).origin === location.origin) return;
+  const seen = () => false;
+  const remember = () => {};
+  <% } else { %>
   const key = 'agrumestly:first-home';
+  const seen = () => localStorage.getItem(key);
+  const remember = () => localStorage.setItem(key, 'seen');
+  <% } %>
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const home = new URL('<%= url_for("/") %>', location.href).pathname;
   const moduleURL = new URL('<%= url_for(theme.welcome_module) %>', location.href);
@@ -19,9 +30,9 @@
   async function visit() {
     if (busy || location.pathname.replace(/index\.html$/, '') !== home) return;
     try {
-      if (localStorage.getItem(key)) return;
+      if (seen()) return;
       if (reduced.matches || location.hash) {
-        localStorage.setItem(key, 'seen');
+        remember();
         return;
       }
     } catch { return; }
@@ -44,7 +55,7 @@
           e.stopImmediatePropagation();
         }
         if (['wheel','touchmove','keydown','click'].includes(type)) {
-          try { localStorage.setItem(key, 'seen'); } catch {}
+          try { remember(); } catch {}
         }
         finish();
       }, {signal, capture: true});
@@ -55,8 +66,8 @@
       if (signal.aborted) return;
       const run = await prepareWelcome(signal);
       if (signal.aborted) return;
-      if (!run || localStorage.getItem(key)) return finish();
-      localStorage.setItem(key, 'seen');
+      if (!run || seen()) return finish();
+      remember();
       clearTimeout(timer);
       timer = setTimeout(finish, 15000);
       root.dataset.welcome = 'show';
@@ -68,7 +79,9 @@
       }
     }
   }
+  <% if (theme.welcome_trigger !== 'external') { %>
   window.addEventListener('agrumestly:pagechange', visit);
+  <% } %>
   visit();
 })();
 </script>
