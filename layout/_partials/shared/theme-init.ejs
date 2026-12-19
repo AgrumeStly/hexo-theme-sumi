@@ -1,0 +1,17 @@
+<script>
+window.SumiI18n = <%- JSON.stringify(sumi_dictionary()).replace(/</g, '\\u003c') %>;
+(function () {
+  var root = document.documentElement;
+  var initial = '<%= ['system', 'dark', 'eye'].includes(theme.appearance?.default) ? theme.appearance.default : "light" %>';
+  root.dataset.themeDefault = initial;
+  var preference = initial;
+  try {
+    var saved = localStorage.getItem('theme');
+    if (saved === 'light' || saved === 'dark' || saved === 'eye') preference = saved;
+  } catch (_) {}
+  root.dataset.themePreference = preference;
+  root.dataset.theme = preference === 'system'
+    ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+    : preference;
+})();
+</script>

@@ -1,0 +1,116 @@
+<%
+const homeView = is_home();
+const postView = is_post() || (is_page() && page.layout === 'page');
+const viewClass = homeView ? 'home-view' : postView ? 'post-view' : 'explore-view';
+const names = Object.fromEntries(['archives', 'categories', 'tags', 'search'].map(key => [key, sumi_t(key)]));
+const section = String(page.path || '').split('/')[0];
+let label = homeView ? '' : page.category || (page.tag ? '# ' + page.tag : names[section] || page.title || sumi_t('article'));
+if (is_archive() && page.year) label += ' · ' + page.year + (page.month ? ' / ' + String(page.month).padStart(2, '0') : '');
+const locked = Boolean(page.encrypt || page.password);
+const description = !locked && page.description ? strip_html(page.description) : config.description;
+%><!DOCTYPE html>
+<html lang="<%= config.language %>" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= label ? label + ' | ' : '' %><%= config.title %></title>
+  <meta name="description" content="<%= description || config.title %>">
+  <%- partial('_partials/shared/theme-init') %>
+  <% if (theme.welcome_module) { %><%- partial('_partials/shared/welcome') %><% } %>
+  <link rel="stylesheet" href="<%= url_for('/css/fonts.css') %>">
+  <link rel="stylesheet" href="<%= url_for('/css/style.css') %>">
+  <link rel="stylesheet" href="<%= url_for('/css/post.css') %>">
+  <link rel="stylesheet" href="<%= url_for('/css/explore.css') %>">
+  <link rel="stylesheet" href="<%= url_for('/css/menu.css') %>">
+  <script defer src="<%= url_for('/js/main.js') %>"></script>
+  <script defer src="<%= url_for('/js/scrollbar.js') %>"></script>
+  <% if (sumi_has_hbe()) { %><script defer src="<%= url_for('/lib/hbe.js') %>"></script><% } %>
+  <% if (theme.search?.enable !== false) { %><script defer src="<%= url_for('/js/search.js') %>"></script><% } %>
+  <script defer src="<%= url_for('/js/math.js') %>"></script>
+  <script defer src="<%= url_for('/js/post.js') %>"></script>
+  <script defer src="<%= url_for('/js/explore.js') %>"></script>
+  <script defer src="<%= url_for('/js/navigation.js') %>"></script>
+</head>
+<body>
+  <div class="navigation-progress" id="navigation-progress" role="progressbar" aria-label="<%= sumi_t('loadingPage') %>" hidden><span></span></div>
+  <p class="navigation-notice" id="navigation-notice" role="status" aria-live="polite" hidden></p>
+  <a class="skip-link" href="#main-content"><span class="link-text"><%= sumi_t('skip') %></span></a>
+  <header class="site-header shell">
+    <a class="site-brand" href="<%= url_for('/') %>" aria-label="<%= config.title %> <%= sumi_t('home') %>"><span class="link-text"><%= config.title %></span></a>
+    <nav class="site-nav" aria-label="<%= sumi_t('menu') %>">
+      <% const navIcons = {
+        home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
+        archives: '<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v12h14V8"/><path d="M10 12h4"/>',
+        categories: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
+        tags: '<path d="M3 3h7l11 11-7 7L3 10Z"/><circle cx="7.5" cy="7.5" r="1"/>',
+        about: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+        search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4-4"/>',
+        link: '<path d="M9 15l6-6m-5 0 4-4a4 4 0 0 1 6 6l-4 4m-2 0-4 4a4 4 0 0 1-6-6l4-4"/>',
+        mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>',
+        rss: '<circle cx="5" cy="19" r="1"/><path d="M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9"/>',
+        book: '<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>',
+        star: '<path d="m12 2 3 6.5 7 1-5 5 1 7-6-3.5-6 3.5 1-7-5-5 7-1Z"/>',
+        heart: '<path d="M12 21 4 13C-2 6 6 0 12 6c6-6 14 0 8 7Z"/>',
+        github: '<path d="M9 22v-4c-5 1-5-3-7-3m13 7v-4q0-2-1-2c7-1 8-7 5-10q.5-2 0-4l-4 2q-3-1-6 0L5 2q-.5 2 0 4c-3 3-2 9 5 10q-1 0-1 2"/>'
+      };
+      // Hexo merges arrays by index. A site menu replaces the entire default list.
+      const menu = config.theme_config?.menu ?? theme.menu;
+      const clean = path => path.split(/[?#]/)[0].replace(/^\//, '').replace(/(?:\/?index\.html|\/)$/, '');
+      const currentPath = clean(page.path || '');
+      for (const item of Array.isArray(menu) ? menu : []) {
+        if (!item?.name || typeof item.url !== 'string' || !item.url.trim()) continue;
+        const url = item.url.trim();
+        const external = /^(?:[a-z][\w+.-]*:|\/\/)/i.test(url);
+        if (external && !/^(?:https?:\/\/|\/\/|mailto:|tel:)/i.test(url)) continue;
+        const path = clean(url);
+        if (!external && path === 'search' && theme.search?.enable === false) continue;
+        if (!external && ['categories','tags','search'].includes(path) &&
+            !site.pages.toArray().some(p => clean(p.path) === path)) continue;
+        const current = !external && (path ? currentPath === path || currentPath.startsWith(path + '/') : homeView);
+        const icon = Object.hasOwn(navIcons, item.icon) && navIcons[item.icon];
+        const label = String(item.name);
+        const autoLabel = /^@(home|archives|categories|tags|about|search)$/.test(label);
+        const rel = [external && 'external', item.target === '_blank' && 'noopener noreferrer'].filter(Boolean).join(' ');
+      %>
+        <a href="<%= external ? url : url_for(url) %>"<% if (current) { %> aria-current="page"<% } %><% if (item.target) { %> target="<%= item.target %>"<% } %><% if (rel) { %> rel="<%= rel %>"<% } %>>
+          <% if (icon) { %><span class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><%- icon %></svg></span><% } %>
+          <span class="nav-text link-text"><%= autoLabel ? sumi_t(label.slice(1)) : label %></span>
+        </a>
+      <% } %>
+    </nav>
+    <span class="theme-divider" aria-hidden="true"></span>
+    <button class="control theme-toggle" id="theme-toggle" type="button" hidden>
+      <span data-theme-icon aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" focusable="false">
+          <path data-disc/>
+          <path data-horizon/>
+          <path data-rays/>
+        </svg>
+      </span>
+      <span class="sr-only" data-theme-label><%= sumi_t('palette') %></span>
+    </button>
+  </header>
+  <main class="shell <%= viewClass %>" id="main-content" tabindex="-1">
+    <%- body %>
+  </main>
+  <footer class="site-footer shell">
+    <div class="footer-info">
+      <span>© <%= new Date().getFullYear() %> <%= config.author %></span>
+      <span><%= sumi_t("powered") %><a href="https://hexo.io/"><span class="link-text">Hexo</span></a><%= sumi_t("built") %></span>
+      <span><%= sumi_t("theme") %> <a href="https://github.com/AgrumeStly/hexo-theme-sumi"><span class="link-text">Sumi</span></a></span>
+      <a class="footer-return" href="#main-content"><span class="link-text"><%= sumi_t('back') %></span><span aria-hidden="true">↑</span></a>
+    </div>
+    <% const note = theme.footer?.note; if (Array.isArray(note) && note.length === 2) { %>
+    <small class="footer-note">
+      <span><%= note[0] %></span>
+      <svg class="footer-heart" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 21 3.8 12.8C-1.5 7.5 6.5-.5 11.8 4.8L12 5l.2-.2C17.5-.5 25.5 7.5 20.2 12.8Z"/>
+      </svg>
+      <span><%= note[1] %></span>
+    </small>
+    <% } else if (typeof note === "string" && note) { %>
+    <small class="footer-note single"><%= note %></small>
+    <% } %>
+  </footer>
+</body>
+</html>

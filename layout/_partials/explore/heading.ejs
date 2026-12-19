@@ -1,0 +1,8 @@
+<header class="explore-heading">
+  <h1 id="explore-title"><% if (parent) { %><a href="<%= url_for(parent.path) %>"><%= parent.name %></a><span class="heading-divider"> / </span><% } %><%= title %></h1>
+  <% if (typeof latestDate !== 'undefined' && latestDate) { %>
+    <p class="explore-count"><span data-archive-count><%= count %></span> <span data-archive-unit><%= unit %></span> · <%= sumi_t('ui_updated_before') %><time data-archive-latest data-timezone="<%= config.timezone || '' %>" datetime="<%= latestDate %>"><span data-archive-age><%= latestDate %></span><span data-archive-suffix></span></time><%= sumi_t('ui_updated') %></p>
+  <% } else { %>
+    <p class="explore-count"><%= count %> <%= unit %></p>
+  <% } %>
+</header>

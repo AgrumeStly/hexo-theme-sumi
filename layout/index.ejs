@@ -1,0 +1,47 @@
+  <section class="home-feed" aria-labelledby="home-title" data-page="<%= page.current || 1 %>"<% if (page.next && theme.infinite_scroll !== false) { %> data-infinite<% } %>>
+    <script>
+      // Guard the first paint while the deferred script loads. Fail open on a slow connection.
+      if (!location.hash && !scrollY && performance.getEntriesByType('navigation')[0]?.type === 'navigate'
+          && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        const feed = document.currentScript.parentElement;
+        feed.classList.add('awaiting-entrance');
+        setTimeout(() => feed.classList.remove('awaiting-entrance'), 400);
+      }
+    </script>
+    <h1 class="sr-only" id="home-title"><%= sumi_t('feedTitle') %></h1>
+    <div class="entry-list">
+      <% page.posts.forEach(function(post) { const locked = Boolean(post.encrypt || post.password); %>
+      <article class="entry">
+        <div class="entry-body">
+          <div class="entry-meta">
+            <time datetime="<%= date_xml(post.date) %>"><%= date(post.date, 'YYYY-MM-DD') %></time>
+            <% if (post.categories.length) { %><span class="entry-categories"><% post.categories.forEach(function(cat, i) { if (i) { %><span class="category-sep" aria-hidden="true">→</span><% } %><a href="<%= url_for(cat.path) %>"><span class="link-text"><%= cat.name %></span></a><% }) %></span><% } %>
+          </div>
+          <h3>
+            <% if (post.sticky > 0 || locked) { %>
+            <span class="entry-icons">
+            <% if (post.sticky > 0) { %>
+              <svg class="entry-sticky" role="img" aria-label="<%= sumi_t('feedSticky') %>" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path transform="rotate(45 12 12)" d="M7 3h10M9 3v7l-4 4v1h14v-1l-4-4V3M12 15v7"/>
+              </svg>
+            <% } %>
+            <% if (locked) { %><%- partial('_partials/shared/lock') %><% } %>
+            </span>
+            <% } %>
+            <a href="<%= url_for(post.path) %>"><span class="entry-title-text link-text"><%= post.title %></span></a>
+          </h3>
+          <p class="entry-description"><%= post_preview(post) %></p>
+        </div>
+      </article>
+      <% }) %>
+      <% if (!page.posts.length) { %><p><%= sumi_t('feedEmpty') %></p><% } %>
+    </div>
+    <% if (page.total > 1) { %>
+    <link rel="stylesheet" href="<%= url_for('/css/pagination.css') %>">
+    <nav class="feed-pagination" aria-label="<%= sumi_t('feedPages') %>">
+      <% if (page.prev) { %><a rel="prev" href="<%= url_for(page.prev_link || '/') %>"><%= sumi_t('feedPrev') %></a><% } %>
+      <span role="status"></span>
+      <% if (page.next) { %><a rel="next" href="<%= url_for(page.next_link) %>"><%= sumi_t('feedNext') %></a><% } %>
+    </nav>
+    <% } %>
+  </section>

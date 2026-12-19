@@ -1,0 +1,8 @@
+<ul class="explore-categories">
+  <% nodes.forEach(node => { const category = node.category; %>
+  <li>
+    <a href="<%= url_for(category.path) %>"><span class="explore-category-name link-text"><%= category.name %></span><span class="explore-category-count"><%= category.length %> <%= sumi_t(category.length === 1 ? 'ui_short_one' : 'ui_posts') %><span aria-hidden="true"> ↗</span></span></a>
+    <% if (node.children.length) { %><%- partial('_partials/explore/category-tree', { nodes: node.children }) %><% } %>
+  </li>
+  <% }) %>
+</ul>

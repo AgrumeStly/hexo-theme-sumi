@@ -1,0 +1,51 @@
+.post-view [data-reader] .code-tools { position: relative; background: var(--code); z-index: 2; }
+.post-view .cr-long .code-tools { position: sticky; top: 0; }
+.post-view [data-reader] button, .post-view .code-compare > button {
+  color: var(--muted); font: 14px JournalR2, var(--sans); background: transparent;
+  border: 0; padding: 5px 9px; min-height: 32px; cursor: pointer;
+}
+.post-view [data-reader] button:hover, .post-view .code-compare > button:hover { color: var(--ink); }
+.post-view .cr-fold { margin-right: auto; }
+.cr-options { position: absolute; right: 6px; top: 100%; border: 1px solid var(--line); background: var(--paper); }
+.cr-options button:not([hidden]) { display: block; width: 100%; }
+.code-tools [role=status]:not(.sr-only) { position: absolute; right: 6px; top: 100%; background: var(--paper); padding: 4px 8px; font-size: 13px; }
+.post-view .content [data-reader] pre { padding: 14px 0; }
+.post-view .content [data-reader] pre code { display: block; width: max-content; min-width: 100%; white-space: normal; }
+.cr-row { display: block; position: relative; padding: 0 1em 0 4em; min-height: 1.8em; white-space: pre; scroll-margin-top: 60px; }
+.post-view .content a.cr-number {
+  position: absolute; left: 0; width: 3.3em; text-align: right; color: var(--muted);
+  font-size: .92em; user-select: none; text-decoration: none; line-height: 1.95;
+}
+.post-view .content .cr-number:hover { color: var(--ink); text-decoration: underline; }
+.cr-current { background: color-mix(in srgb, var(--ink) 10%, transparent); box-shadow: inset 2px 0 var(--muted); }
+.post-view .content .cr-wrap pre code { width: 100%; }
+.cr-wrap .cr-row { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media screen {
+  .cr-folded .cr-row:nth-child(n+17) { display: none; }
+  html:has(.cr-dialog[open]) { overflow: hidden; }
+  .cr-dialog[open] { inset: 0; margin: 0; padding: 0; border: none; width: 100%; height: 100%; max-width: none; max-height: none; background: var(--paper); }
+  .post-view .cr-dialog .code-frame { margin: 0; height: 100%; display: flex; flex-direction: column; }
+  .cr-dialog .cr-fold { display: none; }
+  .cr-dialog .cr-folded .cr-row { display: block; }
+  .cr-dialog pre { flex: 1; }
+  .cr-paired { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; align-items: start; }
+  .cr-paired > button { grid-column: 1/-1; justify-self: start; }
+  .post-view .cr-paired .code-frame { margin: 0; }
+  .cr-paired .code-tools { flex-wrap: wrap; }
+}
+@media (pointer: coarse) {
+  .post-view [data-reader] button { min-height: 44px; }
+}
+@media print {
+  .post-view [data-reader] .code-tools, .code-compare > button, .manual-copy { display: none; }
+  .post-view .content [data-reader] pre { overflow: visible; }
+  .post-view .content [data-reader] pre code { width: 100%; }
+  .cr-row { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+.post-view .content [data-reader] figure.highlight :is(table,tbody,tr,td.code) {
+  display: block; width: 100%; min-width: 0;
+}
+.cr-dialog figure.highlight { flex: 1; min-height: 0; }
+@media print {
+  .post-view .content [data-reader] figure.highlight { overflow: visible; }
+}

@@ -1,0 +1,87 @@
+<%
+const locked = Boolean(page.encrypt || page.password);
+let body = String(page.content || '');
+const headings = [];
+if (!locked) {
+  // Only rendered public HTML; never inspect page.origin.
+  const shift = /<h1(?:\s|>)/i.test(body) ? 1 : 0;
+  const used = new Set(['post-title', 'post-body', 'main-content']);
+  (body.match(/\bid="[^"]*"/g) || []).forEach(attr => used.add(attr.slice(4, -1)));
+  const seen = new Set();
+  body = body.replace(/<h([1-6])\b([^>]*)>([\s\S]*?)<\/h\1>/gi, function(_, rank, attrs, text) {
+    const match = attrs.match(/\bid="([^"]*)"/);
+    let id = match && match[1];
+    if (!id || seen.has(id)) {
+      let suffix = headings.length + 1;
+      do { id = 'reading-section-' + suffix++; } while (used.has(id));
+      attrs = attrs.replace(/\s*\bid="[^"]*"/, '') + ' id="' + id + '"';
+    }
+    used.add(id); seen.add(id);
+    const level = Number(rank) + shift;
+    headings.push({id, level, text: strip_html(text)});
+    const tag = 'h' + Math.min(6, level);
+    return '<' + tag + attrs + ' data-reading-heading data-heading-level="' + level + '"' + (level > 6 ? ' role="heading" aria-level="7"' : '') + '>' + text + '</' + tag + '>';
+  });
+}
+if (!locked) body = body.replace(/<figure\b[\s\S]*?<\/figure>|<table\b[\s\S]*?<\/table>/gi, html => /^<table/i.test(html) ? '<div class="table-scroll" tabindex="0" role="region" aria-label="' + sumi_t('ui_table') + '">' + html + '</div>' : html);
+if (!locked) body = body.replace(/<figure\b[\s\S]*?<\/figure>|<pre\b[\s\S]*?<\/pre>/gi, html => /^<pre/i.test(html) || /^<figure[^>]*class="[^"]*highlight/.test(html) ? html.replace(/^(<\w+)\b/, '$1 tabindex="0" role="region" aria-label="' + sumi_t('ui_code') + '"') : html);
+if (!locked) body = body.replace(/<img\b(?![^>]*\bloading\s*=)/gi, '<img loading="lazy" decoding="async"');
+const firstLevel = headings.length ? Math.min.apply(null, headings.map(h => h.level)) : 2;
+const tocData = {headings, firstLevel};
+%>
+<article class="post-article" data-search-page="<%= url_for('/search/') %>" data-encrypted="<%= locked ? 'true' : 'false' %>">
+  <header class="post-header">
+    <h1 id="post-title"><%= page.title %></h1>
+    <% if (!is_page()) { %>
+    <div class="post-details">
+      <div class="post-meta">
+        <time datetime="<%= date_xml(page.date) %>"><%= date(page.date, 'YYYY-MM-DD') %></time>
+        <% if (page.categories) { page.categories.forEach(function(cat) { %><a href="<%= url_for(cat.path) %>"><span class="link-text"><%= cat.name %></span></a><% }); } %>
+        <% if (locked) { %><span><%= sumi_t('ui_encrypted') %></span><% } %>
+      </div>
+      <% if (page.tags && page.tags.length) { %><div class="post-tags" aria-label="<%= sumi_t('ui_post_tags') %>">
+        <% page.tags.forEach(function(tag) { %><a href="<%= url_for(tag.path) %>"><span class="link-text"># <%= tag.name %></span></a><% }); %>
+      </div><% } %>
+    </div>
+    <% } %>
+  </header>
+  <div class="post-grid">
+    <div class="post-reading">
+      <details class="post-toc-mobile" data-toc-mobile<% if (!headings.length) { %> hidden<% } %>>
+        <summary><%= sumi_t('ui_toc') %></summary><nav aria-label="<%= sumi_t('ui_toc_mobile') %>" data-toc-links><%- partial('_partials/post/toc', tocData) %></nav>
+      </details>
+      <div class="content" id="post-body" data-post-content tabindex="-1" role="region" aria-label="<%= sumi_t('ui_body') %>">
+        <% if (locked) {
+          const sealed = body.match(/<script\b[^>]*\bid="hbeData"[\s\S]*?<\/script>/i);
+        %>
+          <div id="hexo-blog-encrypt" class="post-encryption" data-wpm="<%= sumi_t('ui_wrong') %>" data-whm="<%= sumi_t('ui_warning') %>">
+            <%- sealed ? sealed[0] : '' %>
+            <div class="post-lock-intro"><p><%= sumi_t('ui_locked') %></p><p><%= sumi_t('ui_continue') %></p></div>
+            <form data-unlock-form hidden>
+              <label for="hbePass"><%= sumi_t('ui_password') %></label>
+              <div class="post-unlock-controls"><input type="password" id="hbePass" autocomplete="current-password" aria-describedby="post-unlock-status"><button class="control" type="submit"><%= sumi_t('ui_unlock') %></button></div>
+              <p id="post-unlock-status" role="status"><%= sumi_t('ui_enter_key') %></p>
+            </form>
+            <noscript><p><%= sumi_t('ui_enable_unlock') %><a href="<%= url_for(config.archive_dir + '/') %>"><%= sumi_t('ui_public') %></a><%= sumi_t('ui_period') %></p></noscript>
+          </div>
+        <% } else { %><%- body %><% } %>
+      </div>
+      <p class="sr-only" data-reading-status role="status"></p>
+      <% if (!is_page()) { %>
+      <footer class="post-end">
+        <nav class="post-index-links" aria-label="<%= sumi_t('ui_return') %>"><a href="<%= url_for(config.archive_dir + '/') %>"><span class="link-text">← <%= sumi_t('ui_archive_link') %></span></a>
+          <% if (page.categories) { page.categories.forEach(function(cat) { %><a href="<%= url_for(cat.path) %>"><span class="link-text"><%= sumi_t('ui_back_to') %><%= cat.name %></span></a><% }); } %>
+        </nav>
+        <nav class="post-neighbours" aria-label="<%= sumi_t('ui_neighbours') %>">
+          <% if (page.prev) { %><a href="<%= url_for(page.prev.path) %>" rel="prev"><span><%= sumi_t('ui_prev') %></span><strong class="link-text"><%= page.prev.title %></strong></a><% } %>
+          <% if (page.next) { %><a href="<%= url_for(page.next.path) %>" rel="next"><span><%= sumi_t('ui_next') %></span><strong class="link-text"><%= page.next.title %></strong></a><% } %>
+        </nav>
+      </footer>
+      <% } %>
+    </div>
+    <aside class="post-toc-desktop" data-toc-desktop<% if (!headings.length) { %> hidden<% } %>>
+      <nav class="post-toc-sticky" aria-label="<%= sumi_t('ui_toc_desktop') %>"><div class="post-toc-scroll"><p class="post-toc-label"><%= sumi_t('ui_toc') %></p><div data-toc-links><%- partial('_partials/post/toc', tocData) %></div></div></nav>
+    </aside>
+  </div>
+  <div class="reading-progress" data-reading-progress hidden aria-hidden="true"><span></span></div>
+</article>

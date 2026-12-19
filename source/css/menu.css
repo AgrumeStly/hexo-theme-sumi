@@ -1,0 +1,13 @@
+.site-nav, .site-nav a, .site-brand, .nav-text { min-width: 0; overflow-wrap: anywhere; }
+.site-nav a { max-width: 100%; }
+.site-nav:not(:has(a)) { display: none; }
+.site-header:not(:has(.site-nav a)) .theme-toggle { margin-left: auto; }
+.site-header:not(:has(.site-nav a)) .theme-divider { display: none; }
+.footer-note.single { display: block; text-align: center; }
+.footer-note { overflow-wrap: anywhere; }
+@media (max-width: 899px) {
+  .site-brand { max-width: calc(100% - 68px); }
+}
+@media (max-width: 375px) {
+  .site-nav { display: flex; justify-content: flex-start; column-gap: 18px; }
+}

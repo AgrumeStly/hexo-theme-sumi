@@ -1,0 +1,14 @@
+.feed-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  padding-top: 1.5rem;
+  font-size: 14px;
+  color: var(--muted);
+}
+.feed-pagination a { padding-block: 12px; }
+.feed-pagination a[aria-disabled] { opacity: .5; cursor: progress; }
+.feed-pagination [role="status"]:empty,
+.feed-pagination:not(:has(a:not([hidden]))),
+main:has(.home-feed[data-pending-pages]) ~ .site-footer { display: none; }

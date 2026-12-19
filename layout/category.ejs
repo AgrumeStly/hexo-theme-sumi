@@ -1,0 +1,4 @@
+<section class="explore-section explore-detail" aria-labelledby="explore-title">
+  <%- partial('_partials/explore/heading', { title: page.category || sumi_t('ui_categories'), count: page.posts.length, unit: sumi_t(page.posts.length === 1 ? 'ui_post_one' : 'ui_post_count'), parent: { name: sumi_t('ui_categories'), path: config.category_dir + '/' } }) %>
+  <%- partial('_partials/explore/posts') %>
+</section>

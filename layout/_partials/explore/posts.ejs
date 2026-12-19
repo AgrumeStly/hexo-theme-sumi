@@ -1,0 +1,33 @@
+<%
+const visiblePosts = page.posts ? page.posts.toArray() : [];
+const groups = [];
+visiblePosts.forEach(post => {
+  const year = post.date.year();
+  if (!groups.length || groups[groups.length - 1].year !== year) groups.push({ year, posts: [] });
+  groups[groups.length - 1].posts.push(post);
+});
+%>
+<% if (!visiblePosts.length) { %>
+<p class="explore-empty"><%= sumi_t('ui_no_posts') %><a href="<%= url_for(config.archive_dir + '/') %>"><span class="link-text"><%= sumi_t('ui_browse') %></span></a></p>
+<% } %>
+<% groups.forEach(group => { %>
+<section class="archive-group" aria-labelledby="archive-year-<%= group.year %>">
+  <h2 id="archive-year-<%= group.year %>"><%= group.year %><span class="sr-only"><%= sumi_t('ui_year') %></span></h2>
+  <ul class="explore-posts">
+  <% group.posts.forEach(post => { %>
+    <li class="explore-post">
+      <time datetime="<%= date(post.date, 'YYYY-MM-DD') %>"><%= date(post.date, 'YYYY-MM-DD') %></time>
+      <div class="explore-post-body">
+        <h3><a href="<%= url_for(post.path) %>">
+          <% if (post.encrypt || post.password) { %><%- partial('_partials/shared/lock') %><% } %>
+          <span class="explore-title-text link-text"><%= post.title %></span>
+        </a></h3>
+        <div class="explore-post-meta">
+          <% post.categories.forEach(category => { %><a href="<%= url_for(category.path) %>"><span class="link-text"><%= category.name %></span></a><% }) %>
+        </div>
+      </div>
+    </li>
+  <% }) %>
+  </ul>
+</section>
+<% }) %>

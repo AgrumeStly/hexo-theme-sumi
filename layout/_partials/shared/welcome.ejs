@@ -1,0 +1,74 @@
+<style>
+  html[data-welcome] body { pointer-events: none }
+  html[data-welcome] body > * { visibility: hidden !important }
+  html[data-welcome] body > .site-header,
+  html[data-welcome] body > #main-content { opacity: 0 }
+  html[data-welcome="show"] body > :is(.site-header, #main-content, #welcome-stage) {
+    visibility: visible !important;
+  }
+</style>
+<script>
+(() => {
+  const root = document.documentElement;
+  const key = 'agrumestly:first-home';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const home = new URL('<%= url_for("/") %>', location.href).pathname;
+  const moduleURL = new URL('<%= url_for(theme.welcome_module) %>', location.href);
+  let busy = false;
+
+  async function visit() {
+    if (busy || location.pathname.replace(/index\.html$/, '') !== home) return;
+    try {
+      if (localStorage.getItem(key)) return;
+      if (reduced.matches || location.hash) {
+        localStorage.setItem(key, 'seen');
+        return;
+      }
+    } catch { return; }
+
+    busy = true;
+    root.dataset.welcome = 'loading';
+    const controller = new AbortController();
+    const {signal} = controller;
+    const finish = () => {
+      controller.abort();
+      clearTimeout(timer);
+      delete root.dataset.welcome;
+      busy = false;
+    };
+    let timer = setTimeout(finish, 3500);
+    for (const type of ['pagehide', 'agrumestly:pagebeforechange', 'wheel', 'touchmove', 'keydown', 'click']) {
+      window.addEventListener(type, e => {
+        if (type === 'click') {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+        }
+        if (['wheel','touchmove','keydown','click'].includes(type)) {
+          try { localStorage.setItem(key, 'seen'); } catch {}
+        }
+        finish();
+      }, {signal, capture: true});
+    }
+    reduced.addEventListener('change', finish, {signal});
+    try {
+      const {prepareWelcome} = await import(moduleURL.href);
+      if (signal.aborted) return;
+      const run = await prepareWelcome(signal);
+      if (signal.aborted) return;
+      if (!run || localStorage.getItem(key)) return finish();
+      localStorage.setItem(key, 'seen');
+      clearTimeout(timer);
+      timer = setTimeout(finish, 15000);
+      root.dataset.welcome = 'show';
+      run(finish);
+    } catch (error) {
+      if (!signal.aborted) {
+        console.warn('Welcome skipped', error);
+        finish();
+      }
+    }
+  }
+  window.addEventListener('agrumestly:pagechange', visit);
+  visit();
+})();
+</script>

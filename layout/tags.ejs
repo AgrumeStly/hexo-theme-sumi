@@ -1,0 +1,47 @@
+<%
+const tags = site.tags.toArray().filter(tag => tag.length > 0);
+const remaining = new Map(tags.map(tag => [tag.name, tag]));
+const groups = new Map();
+for (const [title, names] of Object.entries(theme.tag_groups || site.data.tag_groups || {})) {
+  const entries = [];
+  for (const name of Array.isArray(names) ? names : []) {
+    const tag = remaining.get(String(name));
+    if (tag) {
+      entries.push(tag);
+      remaining.delete(tag.name);
+    }
+  }
+  if (entries.length) groups.set(title, entries);
+}
+const locale = String(config.language || '').split(',')[0].replace('_', '-');
+const collator = new Intl.Collator(/^(?:zh|en)(?:-[a-z]{2,4})?$/i.test(locale) ? locale : 'zh-CN');
+const extra = [...remaining.values()].sort((a, b) => collator.compare(a.name, b.name));
+const other = groups.size ? sumi_t('ui_other') : '';
+if (extra.length) groups.set(other, [...(groups.get(other) || []), ...extra]);
+%>
+<section class="explore-section" aria-labelledby="explore-title" data-tag-browser>
+  <header class="explore-heading">
+    <h1 id="explore-title"><%= sumi_t('ui_tags') %></h1>
+    <p class="explore-count" role="status" data-tag-status><%= tags.length %> <%= sumi_t(tags.length === 1 ? 'ui_tag_one' : 'ui_tag_count') %></p>
+    <% if (tags.length) { %>
+    <div class="tag-filter" data-tag-filter hidden>
+      <input type="search" aria-label="<%= sumi_t('ui_filter') %>" placeholder="<%= sumi_t('ui_filter') %>" autocomplete="off" aria-controls="explore-tags">
+    </div>
+    <% } %>
+  </header>
+  <% if (tags.length) { %>
+  <div id="explore-tags">
+    <% for (const [title, entries] of groups) { if (!entries.length) continue; %>
+    <section class="tag-group">
+      <% if (title) { %><h2><%= title %></h2><% } %>
+      <ul class="tag-list">
+        <% for (const tag of entries) { %>
+        <li data-tag-name="<%= tag.name %>"><a href="<%= url_for(tag.path) %>"><span class="link-text"><%= tag.name %></span><sup><%= tag.length %><span class="sr-only"> <%= sumi_t(tag.length === 1 ? 'ui_post_one' : 'ui_post_count') %></span></sup></a></li>
+        <% } %>
+      </ul>
+    </section>
+    <% } %>
+  </div>
+  <p class="explore-empty" data-tag-empty hidden><%= sumi_t('ui_no_matches') %></p>
+  <% } else { %><p class="explore-empty"><%= sumi_t('ui_no_tags') %><a href="<%= url_for(config.archive_dir + '/') %>"><%= sumi_t('ui_browse') %></a></p><% } %>
+</section>

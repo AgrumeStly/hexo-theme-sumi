@@ -1,0 +1,19 @@
+<section class="site-search" id="site-search" aria-labelledby="search-heading" data-search-url="<%= url_for((config.search && config.search.path) || 'search.json') %>">
+  <header class="search-heading"><h1 id="search-heading"><%= sumi_t('ui_search') %></h1><p><%= theme.search_intro || sumi_t('ui_intro') %></p></header>
+  <p class="search-fallback"><%= sumi_t('ui_enable') %><a href="<%= url_for(config.archive_dir + '/') %>"><%= sumi_t('ui_year_link') %></a><%= sumi_t('ui_period') %></p>
+  <div class="search-enhancement" hidden>
+    <form role="search">
+      <label class="sr-only" for="search-input"><%= theme.search_label || sumi_t('ui_keyword') %></label>
+      <div class="search-controls">
+        <input id="search-input" name="q" type="search" placeholder="<%= theme.search_placeholder || sumi_t('ui_example') %>" autocomplete="off" aria-describedby="search-status search-note" aria-controls="search-results">
+        <button class="control" type="submit"><%= sumi_t('ui_search') %> ↗</button>
+        <button class="control" type="button" data-search-clear><%= sumi_t('ui_clear') %></button>
+      </div>
+    </form>
+    <p id="search-note" class="search-note"><%= sumi_t('ui_exclude') %></p>
+    <p id="search-status" role="status" aria-live="polite" aria-atomic="true"><%= sumi_t('ui_enter') %></p>
+    <button class="control" type="button" data-search-retry hidden><%= sumi_t('ui_retry') %></button>
+    <p data-search-failure hidden><%= sumi_t('ui_also') %><a href="<%= url_for(config.archive_dir + '/') %>"><%= sumi_t('ui_month_link') %></a><%= sumi_t('ui_period') %></p>
+    <ol id="search-results" class="search-results" aria-busy="false"></ol>
+  </div>
+</section>

@@ -1,0 +1,16 @@
+# Replace the list in _config.sumi.yml. Use plain names or @translation keys.
+# Optional target: _blank. Omit icon for text only.
+menu:
+  - { name: '@home', url: /, icon: home }
+  - { name: '@archives', url: /archives/, icon: archives }
+  - { name: '@categories', url: /categories/, icon: categories }
+  - { name: '@tags', url: /tags/, icon: tags }
+  - { name: '@search', url: /search/, icon: search }
+appearance:
+  default: light # light, dark, eye or system
+search:
+  enable: true
+  content_limit: 400
+infinite_scroll: true
+footer:
+  note: '' # A string or two strings separated by a heart, e.g. [A, B]

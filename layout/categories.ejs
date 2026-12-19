@@ -1,0 +1,10 @@
+<% const categories = site.categories.toArray(); %>
+<section class="explore-section" aria-labelledby="explore-title">
+  <%- partial('_partials/explore/heading', { title: sumi_t('ui_categories'), count: categories.length, unit: sumi_t(categories.length === 1 ? 'ui_category_one' : 'ui_categories_count'), parent: null }) %>
+  <% if (categories.length) { %>
+  <nav class="category-directory" aria-label="<%= sumi_t('ui_category_dir') %>">
+    <a class="category-root" href="<%= url_for(config.archive_dir + '/') %>"><span class="link-text"><%= sumi_t('ui_all_posts') %></span><span class="explore-category-count"><%= site.posts.length %> <%= sumi_t(site.posts.length === 1 ? 'ui_short_one' : 'ui_posts') %></span></a>
+    <%- partial('_partials/explore/category-tree', { nodes: category_tree(categories) }) %>
+  </nav>
+  <% } else { %><p class="explore-empty"><%= sumi_t('ui_no_categories') %><a href="<%= url_for(config.archive_dir + '/') %>"><%= sumi_t('ui_browse') %></a></p><% } %>
+</section>

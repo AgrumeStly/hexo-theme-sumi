@@ -1,0 +1,31 @@
+#post-body.has-notes { position: relative; }
+#post-body .note-toggle {
+  font: 14px/1 var(--serif);
+  vertical-align: super;
+  background: transparent;
+  color: var(--muted);
+  border: 0;
+  padding: 0;
+  min-width: 24px;
+  min-height: 24px;
+  cursor: pointer;
+}
+#post-body .note-toggle:is(:hover, :focus-visible, [aria-expanded=true]) { color: var(--ink); }
+#post-body .note-toggle:focus-visible { outline: 1px solid var(--ink); }
+#post-body .book-note {
+  font: 14px/1.85 var(--serif);
+  color: var(--muted);
+  border-inline-start: 1px solid var(--line);
+  padding-inline-start: 12px;
+}
+#post-body .book-note:not([hidden]) { display: block; }
+#post-body .book-note::before { content: attr(data-number); color: var(--ink); margin-right: .7em; }
+#post-body .book-note.in-margin {
+  position: absolute;
+  right: calc(100% + 32px);
+  width: 184px;
+  box-sizing: border-box;
+  border-width: 0;
+  border-top: 1px solid var(--line);
+  padding: 6px 0 0;
+}

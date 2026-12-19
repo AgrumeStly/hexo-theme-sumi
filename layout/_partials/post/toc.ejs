@@ -1,0 +1,9 @@
+<% if (headings.length) {
+  const deep = headings.some(h => h.level - firstLevel >= 3);
+  (deep ? [false, true] : [false]).forEach(function(full) {
+    if (full) { %><details class="post-toc-full"><summary><%= sumi_t('ui_expand') %></summary><% }
+  %><ol class="post-toc-list">
+    <% headings.forEach(function(h) { const depth = Math.max(0, h.level - firstLevel); if (full || depth < 3) { %>
+      <li style="--toc-depth:<%= Math.min(depth, 5) %>"><a href="#<%- h.id %>" data-toc-target="<%- h.id %>"><span class="link-text"><%- h.text || sumi_t('ui_untitled') %></span></a></li>
+    <% } }); %>
+  </ol><% if (full) { %></details><% } }); } %>

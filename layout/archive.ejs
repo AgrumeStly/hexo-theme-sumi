@@ -1,0 +1,62 @@
+<%
+const root = String(config.archive_dir).replace(/\/$/, '') + '/';
+const latest = page.posts.first();
+const years = [...new Set(site.posts.toArray().map(post => post.date.year()))].sort((a, b) => b - a);
+const year = Number(page.year) || years[0];
+const annual = site.posts.filter(post => post.date.year() === year);
+const counts = new Map();
+annual.forEach(post => {
+  const day = post.date.dayOfYear();
+  counts.set(day, (counts.get(day) || 0) + 1);
+});
+const offset = new Date(Date.UTC(year, 0, 1)).getUTCDay();
+const days = new Date(Date.UTC(year, 1, 29)).getUTCDate() === 29 ? 366 : 365;
+const weeks = Math.ceil((offset + days) / 7);
+const yearPath = root + year + '/';
+%>
+<section class="explore-section" aria-labelledby="explore-title">
+  <%- partial('_partials/explore/heading', { title: sumi_t('ui_archives'), count: page.posts.length, unit: sumi_t(page.posts.length === 1 ? 'ui_post_one' : 'ui_post_count'), parent: null, latestDate: latest && latest.date.format('YYYY-MM-DD') }) %>
+  <% if (years.length) { %>
+  <div class="archive-map">
+    <nav class="archive-years" aria-label="<%= sumi_t('ui_years') %>">
+      <a href="<%= url_for(root) %>"<% if (!page.year) { %> aria-current="true"<% } %>><span class="link-text"><%= sumi_t('ui_all') %></span></a>
+      <% years.forEach(y => { %>
+        <a href="<%= url_for(root + y + '/') %>"<% if (y === Number(page.year)) { %> aria-current="true"<% } %>><span class="link-text"><%= y %></span></a>
+      <% }) %>
+    </nav>
+    <div class="archive-chart">
+      <div class="archive-scroll" role="region" aria-label="<%= sumi_t('ui_daily').replace('{y}', year) %>" tabindex="0">
+        <div class="archive-grid" style="--weeks: <%= weeks %>">
+          <% ['ui_mon', 'ui_wed', 'ui_fri'].forEach((weekday, i) => { %>
+            <span style="grid-column:1;grid-row:<%= 3 + i * 2 %>"><%= sumi_t(weekday) %></span>
+          <% }) %>
+          <% for (let day = 1; day <= days; day++) {
+            const d = new Date(Date.UTC(year, 0, day));
+            const month = d.getUTCMonth() + 1;
+            const col = 2 + Math.floor((offset + day - 1) / 7);
+            const pos = 'grid-column:' + col + ';grid-row:' + (2 + d.getUTCDay());
+            const n = counts.get(day) || 0;
+            const label = sumi_t('ui_day').replace('{y}', year).replace('{m}', month).replace('{d}', d.getUTCDate()).replace('{n}', n);
+            if (d.getUTCDate() === 1) { %>
+              <span style="grid-column:<%= col %> / span 3;grid-row:1"><%= month %><%= sumi_t('ui_month') %></span>
+            <% }
+            if (n) { %>
+              <a style="<%= pos %>" data-level="<%= Math.min(n, 4) %>" aria-label="<%= label %>" title="<%= label %>" href="<%= url_for(yearPath + String(month).padStart(2, '0') + '/') %>"></a>
+            <% } else { %>
+              <i style="<%= pos %>" title="<%= label %>"></i>
+            <% }
+          } %>
+        </div>
+      </div>
+      <div class="archive-key">
+        <% if (!page.year) { %><span><%= year %><%= sumi_t('ui_year') %></span><% } %>
+        <% if (page.month) { %><a href="<%= url_for(yearPath) %>"><%= page.month %><%= sumi_t('ui_view_year') %></a><% } %>
+        <%= sumi_t('ui_less') %> <% for (let n = 0; n <= 4; n++) { %><i data-level="<%= n %>"></i><% } %> <%= sumi_t('ui_many') %>
+      </div>
+    </div>
+  </div>
+  <% } %>
+  <div class="archive-results">
+    <%- partial('_partials/explore/posts') %>
+  </div>
+</section>

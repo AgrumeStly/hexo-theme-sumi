@@ -1,0 +1,16 @@
+/* Balance the actual line boxes, including the block link on the feed. */
+.home-feed .entry h3 > a,
+.post-header > #post-title,
+[data-post-content] > :is(h2, h3, h4, h5, h6):not(:has(code, math, .katex, button)) {
+  line-break: strict;
+  text-wrap: balance;
+  text-autospace: normal;
+}
+
+/* Limit inherited properties to prose. Mixed technical blocks keep theme defaults. */
+:is([data-post-content] > p, [data-post-content] > blockquote > p, [data-post-content] > :is(ul, ol) > li):not(:has(code, pre, math, .katex, button, aside, input, label, [role], ul, ol)) {
+  line-break: strict;
+  text-wrap: pretty;
+  text-autospace: normal;
+}
+

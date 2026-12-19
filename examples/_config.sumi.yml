@@ -1,0 +1,27 @@
+# 复制到博客根目录，与 _config.yml 并列。仅保留需要覆盖的设置。
+# 按顺序显示。@ 开头的内置名称会随站点语言切换，也可填普通文字。
+# 未创建对应页面时，建议注释该项。省略 icon 只显示文字。
+menu:
+  - { name: '@home', url: /, icon: home }
+  - { name: '@archives', url: /archives/, icon: archives }
+  - { name: '@categories', url: /categories/, icon: categories }
+  - { name: '@tags', url: /tags/, icon: tags }
+  - { name: '@about', url: /about/, icon: about }
+  - { name: '@search', url: /search/, icon: search }
+  # - { name: GitHub, url: 'https://github.com/', icon: github, target: _blank }
+
+appearance:
+  # light 浅色，dark 深色，eye 护眼，system 跟随系统。访客选择优先。
+  default: light
+
+# 需要在站点 _config.yml 的 index_generator 下设置 per_page 为正整数。
+infinite_scroll: true
+
+search:
+  enable: true
+  # 正文的最大字符数，设为 0 可检索全文。标题、分类和标签不截断。
+  content_limit: 400
+
+footer:
+  # 附加文字，可改为两个短语组成的数组，中间显示心形。主题署名始终保留。
+  note: ''
