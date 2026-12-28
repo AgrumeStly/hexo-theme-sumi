@@ -3,6 +3,7 @@ const homeView = is_home();
 const postView = is_post() || (is_page() && page.layout === 'page');
 const viewClass = homeView ? 'home-view' : postView ? 'post-view' : 'explore-view';
 const names = Object.fromEntries(['archives', 'categories', 'tags', 'search'].map(key => [key, sumi_t(key)]));
+if (page.layout === 'friends') names.friends = page.title || sumi_t('friends');
 const section = String(page.path || '').split('/')[0];
 let label = homeView ? '' : page.category || (page.tag ? '# ' + page.tag : names[section] || page.title || sumi_t('article'));
 if (is_archive() && page.year) label += ' · ' + page.year + (page.month ? ' / ' + String(page.month).padStart(2, '0') : '');
@@ -64,12 +65,12 @@ const description = !locked && page.description ? strip_html(page.description) :
         if (external && !/^(?:https?:\/\/|\/\/|mailto:|tel:)/i.test(url)) continue;
         const path = clean(url);
         if (!external && path === 'search' && theme.search?.enable === false) continue;
-        if (!external && ['categories','tags','search'].includes(path) &&
+        if (!external && ['categories','tags','friends','search'].includes(path) &&
             !site.pages.toArray().some(p => clean(p.path) === path)) continue;
         const current = !external && (path ? currentPath === path || currentPath.startsWith(path + '/') : homeView);
         const icon = Object.hasOwn(navIcons, item.icon) && navIcons[item.icon];
         const label = String(item.name);
-        const autoLabel = /^@(home|archives|categories|tags|about|search)$/.test(label);
+        const autoLabel = /^@(home|archives|categories|tags|friends|about|search)$/.test(label);
         const rel = [external && 'external', item.target === '_blank' && 'noopener noreferrer'].filter(Boolean).join(' ');
       %>
         <a href="<%= external ? url : url_for(url) %>"<% if (current) { %> aria-current="page"<% } %><% if (item.target) { %> target="<%= item.target %>"<% } %><% if (rel) { %> rel="<%= rel %>"<% } %>>

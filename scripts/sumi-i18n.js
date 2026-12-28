@@ -6,6 +6,7 @@ const words = {
   home: ['主页', '主頁', 'Home'],
   archives: ['存档', '存檔', 'Archives'],
   categories: ['分类', '分類', 'Categories'],
+  friends: ['友链', '友鏈', 'Friends'],
   tags: ['标签', '標籤', 'Tags'],
   search: ['搜索', '搜尋', 'Search'],
   about: ['关于', '關於', 'About'],

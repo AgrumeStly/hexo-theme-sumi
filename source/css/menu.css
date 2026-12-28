@@ -11,3 +11,9 @@
 @media (max-width: 375px) {
   .site-nav { display: flex; justify-content: flex-start; column-gap: 18px; }
 }
+@media (max-width: 439px) {
+  .site-nav:has(> a:nth-child(7):last-child) {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 8px; justify-items: center;
+  }
+}

@@ -88,6 +88,7 @@ layout: search
 | source/search/index.md | search | 本地检索 |
 | source/categories/index.md | categories | 多级分类目录 |
 | source/tags/index.md | tags | 标签与筛选 |
+| source/friends/index.md | friends | 友链名帖 |
 | source/about/index.md | page | 加上 title 字段，在分隔线后写个人介绍 |
 
 如需外链，将关于菜单的 url 改为个人主页地址。归档、标签详情、分类详情依赖 Hexo 的 archive、tag、category 生成器。自定义站点需安装相应的 hexo-generator-* 包。
@@ -100,6 +101,26 @@ layout: search
 技术: [Hexo, JavaScript]
 生活: [旅行, 随笔]
 ```
+
+## 1.4.0 可选友链页
+
+新增双栏友链名帖，小屏幕自动改为单栏。点击名帖会在新标签页打开站点。页面标题、数量和空列表提示支持简体中文、繁体中文和英文。
+
+1. 按上表创建 `source/friends/index.md`，设置 `layout: friends`。可用 `title` 自定义标题。未创建页面时，默认菜单隐藏友链入口。
+2. 如果已在站点 `_config.sumi.yml` 中自定义 `menu`，在列表中加入 `- { name: '@friends', url: /friends/, icon: link }`。
+3. 创建站点文件 `source/_data/friends.yml`，按希望显示的顺序填写站点。
+
+```yaml
+list:
+  - name: 示例博客
+    url: https://example.org/
+    bio: 读书与旅行
+    avatar: /images/example.jpg
+  - name: Notes
+    url: https://example.com/
+```
+
+`name` 和 HTTP 或 HTTPS 网址 `url` 必填。`bio` 和 `avatar` 可省略。头像可用完整 HTTPS 网址，也可用站点路径，例如将图片放在 `source/images/example.jpg`。未设置头像或加载失败时显示站名首字。
 
 ## 1.3.0 静态资源自动版本管理
 

@@ -5,6 +5,7 @@ menu:
   - { name: '@archives', url: /archives/, icon: archives }
   - { name: '@categories', url: /categories/, icon: categories }
   - { name: '@tags', url: /tags/, icon: tags }
+  - { name: '@friends', url: /friends/, icon: link }
   - { name: '@search', url: /search/, icon: search }
 appearance:
   default: light # light, dark, eye or system

@@ -1,0 +1,34 @@
+<%
+const list = site.data.friends?.list;
+const friends = Array.isArray(list) ? list.filter(item =>
+  typeof item?.name === 'string' && item.name.trim() &&
+  typeof item.url === 'string' && /^https?:\/\/[^/\s]/i.test(item.url)
+) : [];
+%>
+<section class="explore-section" aria-labelledby="explore-title">
+  <%- partial('_partials/explore/heading', { title: page.title || sumi_t('friends'), count: friends.length, unit: sumi_t(friends.length === 1 ? 'ui_site_one' : 'ui_sites'), parent: null }) %>
+  <% if (friends.length) { %>
+  <ul class="friend-list">
+    <% for (const friend of friends) {
+      const name = friend.name.trim();
+      const avatar = typeof friend.avatar === 'string' && friend.avatar.trim();
+    %>
+    <li>
+      <a href="<%= friend.url %>" target="_blank" rel="external noopener noreferrer">
+        <span class="friend-avatar" aria-hidden="true">
+          <%= Array.from(name)[0].toUpperCase() %>
+          <% if (avatar && /^(?:https?:\/\/|\/(?!\/))/i.test(avatar)) { %>
+            <img src="<%= url_for(avatar) %>" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+          <% } %>
+        </span>
+        <span class="link-text friend-details">
+          <span class="friend-name"><%= name %></span>
+          <% if (friend.bio) { %><span class="friend-bio"><%= friend.bio %></span><% } %>
+        </span>
+        <span class="friend-arrow" aria-hidden="true">↗</span>
+      </a>
+    </li>
+    <% } %>
+  </ul>
+  <% } else { %><p class="explore-empty"><%= sumi_t('ui_no_friends') %></p><% } %>
+</section>
