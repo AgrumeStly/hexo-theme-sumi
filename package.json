@@ -1,9 +1,9 @@
 {
   "name": "hexo-theme-sumi",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Sumi · 墨 — A minimalist, multilingual Hexo theme for reading and writing",
   "author": "AgrumeStly <agrumestly@gmail.com>",
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/AgrumeStly/hexo-theme-sumi.git"
